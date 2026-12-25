@@ -1,0 +1,47 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.database import Base, engine
+from app.routers import assistant, advances, dashboard, documents, invoices, reconciliation
+import app.models
+
+
+app = FastAPI(
+    title="GSTBridge",
+    description="Intelligent financial document processing and reconciliation",
+    version="0.1.0",
+)
+Base.metadata.create_all(bind=engine)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(documents.router)
+app.include_router(invoices.router)
+app.include_router(reconciliation.router)
+app.include_router(advances.router)
+app.include_router(assistant.router)
+app.include_router(dashboard.router)
+
+
+@app.get("/")
+def root():
+    return {"message": "Welcome to GSTBridge"}
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+
+
+@app.get("/about")
+def about():
+    return {
+        "project": "GSTBridge",
+        "version": "0.1.0"
+    }
+
